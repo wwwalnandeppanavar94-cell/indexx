@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANN + BVP5C Analysis of Eyring-Powell MHD Squeezing Flow (ZnO + ZnO2 / EG)</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --primary: #1a2b4c;
+    --accent: #2c5282;
+    --bg: #f4f6f9;
+    --paper: #ffffff;
+    --border: #cbd5e1;
+    --text: #1f2937;
+    --muted: #4b5563;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Times New Roman", Times, Georgia, serif;
+    line-height: 1.65;
+  }
+  .toolbar {
+    max-width: 960px;
+    margin: 0 auto 16px auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn:hover { background: var(--accent); }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  .paper {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 48px 56px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+  }
+  header.paper-header {
+    text-align: center;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 20px;
+    margin-bottom: 26px;
+  }
+  header.paper-header h1 {
+    font-size: 22px;
+    line-height: 1.35;
+    margin: 0 0 12px 0;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .authors {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .affiliation {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .abstract {
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    font-size: 15px;
+    text-align: justify;
+  }
+  .abstract strong.label {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+    color: var(--primary);
+  }
+  h2 {
+    font-size: 18px;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin-top: 30px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  h3 {
+    font-size: 15.5px;
+    color: var(--accent);
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+  p {
+    text-align: justify;
+    margin: 8px 0 12px 0;
+    font-size: 15.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px 0;
+    font-size: 14px;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: var(--primary);
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #94a3b8;
+    padding: 7px 10px;
+    text-align: center;
+  }
+  th {
+    background: #e2e8f0;
+    color: var(--primary);
+    font-weight: bold;
+  }
+  td.left { text-align: left; }
+  .eq-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 10px 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  ul {
+    margin: 8px 0 14px 22px;
+    font-size: 15px;
+  }
+  li { margin-bottom: 5px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    background: #fafcff;
+  }
+  .card h4 {
+    margin: 0 0 8px 0;
+    color: var(--primary);
+    font-size: 14.5px;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 4px;
+  }
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.48;
+    max-height: 600px;
+  }
+  footer.paper-footer {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    .paper { padding: 24px 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .paper { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+    pre.code-block { max-height: none; font-size: 10px; background: #f1f5f9; color: #000; border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-outline" onclick="document.getElementById('appendix').scrollIntoView({behavior:'smooth'})">Jump to MATLAB Code</button>
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<article class="paper">
+  <header class="paper-header">
+    <h1>Artificial Neural Network (LMA-ANN) and BVP5C Numerical Analysis of Eyring–Powell MHD Squeezing Flow of ZnO + ZnO<sub>2</sub> / Ethylene Glycol Hybrid Nanofluid Between Parallel Plates</h1>
+    <div class="authors">Dr. Abhilash L. Nandeppanavar</div>
+    <div class="affiliation">Department of Mathematics, Basaveshwar Engineering College (Autonomous), Bagalkote, Karnataka, India</div>
+    <div style="font-size:13px; color:#64748b; margin-top:6px;">Source Program: <code>Abhi_ANN_Parallel_Plates_7_12_26_6.m</code> &nbsp;|&nbsp; Working Fluid: ZnO + ZnO<sub>2</sub> Hybrid (EG)</div>
+  </header>
+
+  <section class="abstract">
+    <strong class="label">Abstract —</strong>
+    This paper documents the complete mathematical formulation, thermophysical correlations, numerical solution methodology, and Levenberg–Marquardt Backpropagation Artificial Neural Network (LMA-ANN) framework implemented in <code>Abhi_ANN_Parallel_Plates_7_12_26_6</code>. The study models magnetohydrodynamic (MHD) squeezing flow, heat transfer, and mass transfer of an Eyring–Powell hybrid nanofluid—composed of Zinc Oxide (ZnO) and Zinc Peroxide (ZnO<sub>2</sub>) nanoparticles suspended in Ethylene Glycol (EG)—confined between parallel plates. The dimensionless boundary value problem incorporates porosity, Joule heating (Eckert number), thermal radiation, thermophoresis, and Brownian motion. High-precision reference data generated via MATLAB’s <code>bvp5c</code> solver across 180 mesh points are normalized and used to train a 15-neuron feedforward ANN (<code>trainlm</code>) that predicts velocity $f'(\eta)$, temperature $\theta(\eta)$, concentration $\phi(\eta)$, skin friction coefficient $C_f$, and Nusselt number $Nu$, alongside comprehensive diagnostic figures (validation performance, training state, error histogram, regression plots, and residuals).
+    <p style="margin-top:8px; margin-bottom:0;"><strong>Keywords:</strong> Eyring–Powell fluid; MHD squeezing flow; Hybrid nanofluid (ZnO + ZnO<sub>2</sub>/EG); <code>bvp5c</code>; Levenberg–Marquardt ANN; Skin friction; Nusselt number.</p>
+  </section>
+
+  <h2>1. Thermophysical Properties of Base Fluid and Nanoparticles</h2>
+  <p>The working hybrid nanofluid consists of Ethylene Glycol (EG) as the base fluid ($f$) dispersed with first nanoparticle $\text{ZnO}$ ($\phi_1 = 0.03$) and second nanoparticle $\text{ZnO}_2$ ($\phi_2 = 0.04$). Table 1 lists the exact thermophysical property constants defined in the program.</p>
+
+  <table>
+    <caption>Table 1: Thermophysical properties of base fluid (EG) and nanoparticles (ZnO, ZnO<sub>2</sub>).</caption>
+    <thead>
+      <tr>
+        <th>Material / Phase</th>
+        <th>Density $\rho$ (kg/m<sup>3</sup>)</th>
+        <th>Thermal Conductivity $k$ (W/m·K)</th>
+        <th>Electrical Conductivity $\sigma$ (S/m)</th>
+        <th>Specific Heat $C_p$ (J/kg·K)</th>
+        <th>Volume Fraction $\phi$</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>Ethylene Glycol (EG, $f$)</strong></td>
+        <td>1115</td>
+        <td>0.253</td>
+        <td>0.000107</td>
+        <td>2415</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>ZnO (Nanoparticle 1, $n_1$)</strong></td>
+        <td>5600</td>
+        <td>13</td>
+        <td>0.054</td>
+        <td>495.2</td>
+        <td>$\phi_1 = 0.03$</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>ZnO<sub>2</sub> (Nanoparticle 2, $n_2$)</strong></td>
+        <td>5680</td>
+        <td>1.7</td>
+        <td>0.00003</td>
+        <td>502</td>
+        <td>$\phi_2 = 0.04$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Effective Hybrid Nanofluid Correlations</h2>
+  <p>Using intermediate mono-nanofluid properties $k_{nf}$ and $\sigma_{nf}$ computed in <code>calc_HNF_props</code>, the dimensionless effective property ratios $A, B, C, D, E$ for the hybrid nanofluid are formulated as follows:</p>
+
+  <div class="eq-box">
+    $$k_{nf} = \frac{k_{n1} + 2k_f - 2\phi_1(k_f - k_{n1})}{k_{n1} + 2k_f + \phi_1(k_f - k_{n1})}\, k_f, \qquad \sigma_{nf} = \frac{2\sigma_f + \sigma_{n1} - 2\phi_1(\sigma_f - \sigma_{n1})}{2\sigma_f + \sigma_{n1} + \phi_1(\sigma_f - \sigma_{n1})}\, \sigma_f$$
+  </div>
+  <div class="eq-box">
+    $$A = \frac{1}{(1-\phi_1)^{2.5}(1-\phi_2)^{2.5}}$$
+    $$B = \phi_2 \frac{\rho_{n2}}{\rho_f} + (1-\phi_2)\left[(1-\phi_1) + \phi_1 \frac{\rho_{n1}}{\rho_f}\right]$$
+    $$C = \left(\frac{2\sigma_{nf} + \sigma_{n2} - 2\phi_2(\sigma_{nf}-\sigma_{n2})}{2\sigma_{nf} + \sigma_{n2} + \phi_2(\sigma_{nf}-\sigma_{n2})}\right)\left(\frac{2\sigma_f + \sigma_{n1} - 2\phi_1(\sigma_f-\sigma_{n1})}{2\sigma_f + \sigma_{n1} + \phi_1(\sigma_f-\sigma_{n1})}\right)$$
+    $$D = \left(\frac{k_{n2} + 2k_{nf} - 2\phi_2(k_{nf}-k_{n2})}{k_{n2} + 2k_{nf} + \phi_2(k_{nf}-k_{n2})}\right)\left(\frac{k_{n1} + 2k_f - 2\phi_1(k_f-k_{n1})}{k_{n1} + 2k_f + \phi_1(k_f-k_{n1})}\right)$$
+    $$E = (1-\phi_2)\left[(1-\phi_1) + \phi_1 \frac{\rho_{n1} C_{p,n1}}{\rho_f C_{p,f}}\right] + \phi_2 \frac{\rho_{n2} C_{p,n2}}{\rho_f C_{p,f}}$$
+  </div>
+
+  <h2>3. Mathematical Formulation (Governing ODEs &amp; Boundary Conditions)</h2>
+  <p>The system of coupled nonlinear ordinary differential equations solved in <code>governing_ode</code> over the similarity domain $\eta \in [0, 1]$ is written with state vector $y = [f,\; f',\; f'',\; f''',\; \theta,\; \theta',\; \phi,\; \phi']^T$:</p>
+
+  <h3>3.1 Momentum Equation</h3>
+  <div class="eq-box">
+    $$f^{(4)}(\eta) = \frac{B\,S\left(\eta f''' + 3f'' + f'f'' - f f'''\right) + 2\gamma\delta f''(f''')^2 + \left(C\,Ha^2 + A\,K\right)f''}{A + \gamma - \gamma\delta (f'')^2}$$
+  </div>
+
+  <h3>3.2 Energy (Temperature) Equation</h3>
+  <div class="eq-box">
+    $$\theta''(\eta) = \frac{-E\,Pr\,S\,(f - \eta)\theta' - Pr\,Nb\,\theta'\phi' - Pr\,Nt\,(\theta')^2 - C\,Ha^2\,Pr\,Ec\,(f')^2}{D + \tfrac{4}{3}R}$$
+  </div>
+
+  <h3>3.3 Concentration Equation</h3>
+  <div class="eq-box">
+    $$\phi''(\eta) = -Sc\,S\,(f - \eta)\phi' - \frac{Nt}{Nb}\,\theta''$$
+  </div>
+
+  <h3>3.4 Boundary Conditions</h3>
+  <div class="eq-box">
+    $$\text{At } \eta = 0:\quad f(0) = 0, \quad f''(0) = 0, \quad \theta'(0) = 0, \quad \phi'(0) = 0$$
+    $$\text{At } \eta = 1:\quad f'(1) = 0, \quad f(1) = 1, \quad \theta(1) = 1, \quad \phi(1) = 1$$
+  </div>
+
+  <h3>3.5 Physical Quantities of Interest (Skin Friction &amp; Nusselt Number)</h3>
+  <p>Evaluated at the upper plate ($\eta = 1$) for both the numerical <code>bvp5c</code> solution and the trained ANN prediction:</p>
+  <div class="eq-box">
+    $$C_f = A\left[(1 + \gamma) f''(1) - \frac{\gamma\delta}{3}\left(f''(1)\right)^3\right], \qquad Nu = -D\left(1 + \frac{4}{3}R\right)\theta'(1)$$
+  </div>
+
+  <h2>4. Physical Parameters and Parametric Sweep Ranges</h2>
+  <p>The program evaluates one active physical parameter at a time via an interactive menu while holding all remaining parameters at their baseline values ($\delta = 0.01$, $\phi_1 = 0.03$, $\phi_2 = 0.04$). Table 2 summarizes all 10 parametric cases.</p>
+
+  <table>
+    <caption>Table 2: Baseline dimensionless parameters and variation ranges (Menu Choices 1–10).</caption>
+    <thead>
+      <tr>
+        <th>Menu #</th>
+        <th>Parameter Name</th>
+        <th>Symbol</th>
+        <th>Baseline Value</th>
+        <th>Evaluated Values (<code>Rva</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td class="left">Hartmann magnetic number</td><td>$Ha$</td><td>1.0</td><td>0.5, 1.0, 1.5</td></tr>
+      <tr><td>2</td><td class="left">Squeeze parameter</td><td>$S$</td><td>0.5</td><td>$-0.5$, 0, 0.5</td></tr>
+      <tr><td>3</td><td class="left">Porosity parameter</td><td>$K$</td><td>0.5</td><td>0.1, 0.5, 1.0</td></tr>
+      <tr><td>4</td><td class="left">Eckert number</td><td>$Ec$</td><td>0.5</td><td>0.5, 1.0, 1.5</td></tr>
+      <tr><td>5</td><td class="left">Eyring–Powell fluid parameter</td><td>$\gamma$</td><td>0.3</td><td>0.1, 0.3, 0.5</td></tr>
+      <tr><td>6</td><td class="left">Thermal radiation parameter</td><td>$R$</td><td>0.1</td><td>0.1, 0.5, 1.0</td></tr>
+      <tr><td>7</td><td class="left">Prandtl number</td><td>$Pr$</td><td>8.0</td><td>4, 8, 12</td></tr>
+      <tr><td>8</td><td class="left">Schmidt number</td><td>$Sc$</td><td>0.5</td><td>0.2, 0.5, 0.8</td></tr>
+      <tr><td>9</td><td class="left">Thermophoresis parameter</td><td>$Nt$</td><td>0.3</td><td>0.1, 0.3, 0.5</td></tr>
+      <tr><td>10</td><td class="left">Brownian motion parameter</td><td>$Nb$</td><td>0.3</td><td>0.1, 0.3, 0.5</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Numerical (BVP5C) and LMA-ANN Methodology</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h4>5.1 BVP5C Solver Configuration</h4>
+      <ul>
+        <li><strong>Mesh Discretization:</strong> <code>N_mesh = 180</code> equally spaced points on $\eta \in [0,1]$.</li>
+        <li><strong>Tolerances:</strong> <code>RelTol = 1e-6</code>, <code>AbsTol = 1e-9</code>, <code>NMax = 2000</code>.</li>
+        <li><strong>Dense Sweep Grid:</strong> <code>unique([linspace(min*0.85, max*1.10, 10), Rva])</code>.</li>
+        <li><strong>Initial Guess:</strong> $f = \eta$, $f' = 1-\eta$, $f'' = f''' = 0$, $\theta = \eta$, $\theta' = 0$, $\phi = 0.5 + 0.5\eta^2$, $\phi' = \eta$.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>5.2 LMA-ANN Architecture &amp; Training</h4>
+      <ul>
+        <li><strong>Network Type:</strong> Feedforward <code>fitnet(15, 'trainlm')</code> (15 hidden neurons).</li>
+        <li><strong>Inputs (3):</strong> $[\eta,\; \text{param\_value},\; \text{model\_code}]^T$.</li>
+        <li><strong>Targets (5):</strong> $[f'(\eta),\; \theta(\eta),\; \phi(\eta),\; f''(\eta),\; \theta'(\eta)]^T$.</li>
+        <li><strong>Normalization:</strong> <code>mapminmax</code> mapped to $[-1, 1]$ with <code>rng(42)</code>.</li>
+        <li><strong>Data Split:</strong> 70% Training, 15% Validation, 15% Testing.</li>
+        <li><strong>Stopping Criteria:</strong> <code>epochs = 800</code>, <code>goal = 1e-10</code>, <code>max_fail = 40</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6. Generated Figures and Output Tables</h2>
+  <p>For each selected parameter, the script prints a formatted comparison table of numerical (<code>bvp5c</code>) versus ANN-predicted values for Skin Friction ($C_f$) and Nusselt Number ($Nu$), and generates eight publication-quality figures (Times New Roman font, grid minor, boxed axes, dashed curves with square ANN markers):</p>
+  <table>
+    <caption>Table 3: Graphical outputs generated per parametric sweep.</caption>
+    <thead>
+      <tr><th>Figure #</th><th>Description</th><th>Key Plotted Elements</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Figure 1</strong></td><td class="left">Velocity profiles</td><td>$f'(\eta)$ vs. $\eta$ (<code>bvp5c</code> line + 15 ANN square markers)</td></tr>
+      <tr><td><strong>Figure 2</strong></td><td class="left">Temperature profiles</td><td>$\theta(\eta)$ vs. $\eta$ (<code>bvp5c</code> line + 15 ANN square markers)</td></tr>
+      <tr><td><strong>Figure 3</strong></td><td class="left">Best Validation Performance</td><td>Semilogy MSE vs. Epochs (Train, Val, Test, Best marker)</td></tr>
+      <tr><td><strong>Figure 4</strong></td><td class="left">Training State Metrics</td><td>3 subplots: Gradient, Mu ($\mu$), Validation Failures vs. Epochs</td></tr>
+      <tr><td><strong>Figure 5</strong></td><td class="left">ANN Error Histogram</td><td>20-bin histogram of <code>Targets - Outputs</code> with zero-error line</td></tr>
+      <tr><td><strong>Figure 6</strong></td><td class="left">Regression Plots (2×2)</td><td>Training, Validation, Test, All Data with $R$-value, Fit, and $Y=T$</td></tr>
+      <tr><td><strong>Figure 7</strong></td><td class="left">Function Fit &amp; Residuals</td><td>$f'(\eta)$ fit on first slice + grouped bar residuals ($f', \theta, \phi$)</td></tr>
+      <tr><td><strong>Figure 8</strong></td><td class="left">Concentration profiles</td><td>$\phi(\eta)$ vs. $\eta$ (<code>bvp5c</code> line + 15 ANN square markers)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="appendix">Appendix A: Complete MATLAB Source Code</h2>
+  <p>Full verbatim listing of <code>Abhi_ANN_Parallel_Plates_7_12_26_6.m</code>:</p>
+  <pre class="code-block">function Abhi_ANN_Parallel_Plates_7_12_26_6
+% ANN + BVP5C for Eyring-Powell MHD Squeezing Flow Between Parallel Plates
+% Hybrid nanofluid: ZnO + ZnO2 + EG (Ethylene Glycol) base
+% Includes Temperature, Concentration, Sc, Nt, Nb, Cf, and Nu calculations.
+
+clc;
+clearvars;
+close all;
+
+set(0,'DefaultAxesFontName','Times New Roman');
+set(0,'DefaultTextFontName','Times New Roman');
+
+N_mesh = 180;
+eta_mesh = linspace(0, 1, N_mesh);
+bvp_opts = bvpset('RelTol', 1e-6, 'AbsTol', 1e-9, 'NMax', 2000);
+
+% Thermophysical properties of Ethylene Glycol (EG), ZnO (np1), and ZnO2 (np2)
+props.rhof   = 1115;
+props.kf     = 0.253;
+props.sigmaf = 0.000107;
+props.cpf    = 2415;
+
+props.rhon1   = 5600;
+props.kn1     = 13;
+props.sigman1 = 0.054;
+props.cpn1    = 495.2;
+
+props.rhon2   = 5680;
+props.kn2     = 1.7;
+props.sigman2 = 0.00003;
+props.cpn2    = 502;
+
+modelNames = {'ZnO+ZnO2 Hybrid (EG)'};
+modelStyles = {'--'};
+annMarkers = {'s'};
+
+colors = [0.0000 0.4470 0.7410;
+          0.8500 0.3250 0.0980;
+          0.4660 0.6740 0.1880];
+
+while true
+    fprintf('\n======================================================\n');
+    fprintf(' SELECT PHYSICAL PARAMETER FOR PARALLEL PLATES ANN\n');
+    fprintf('======================================================\n');
+    fprintf(' 1. Hartmann magnetic number (Ha = 0.5, 1.0, 1.5)\n');
+    fprintf(' 2. Squeeze parameter (S = -0.5, 0, 0.5)\n');
+    fprintf(' 3. Porosity parameter (K = 0.1, 0.5, 1.0)\n');
+    fprintf(' 4. Eckert number (Ec = 0.5, 1.0, 1.5)\n');
+    fprintf(' 5. Eyring-Powell fluid parameter (gamma = 0.1, 0.3, 0.5)\n');
+    fprintf(' 6. Thermal radiation parameter (R = 0.1, 0.5, 1.0)\n');
+    fprintf(' 7. Prandtl number (Pr = 4, 8, 12)\n');
+    fprintf(' 8. Schmidt number (Sc = 0.2, 0.5, 0.8)\n');
+    fprintf(' 9. Thermophoresis parameter (Nt = 0.1, 0.3, 0.5)\n');
+    fprintf('10. Brownian motion parameter (Nb = 0.1, 0.3, 0.5)\n');
+    fprintf('99. Close all figures\n');
+    fprintf(' 0. Exit\n');
+    fprintf('======================================================\n');
+
+    choice = input('Enter your choice: ');
+
+    if isempty(choice) || choice == 0
+        fprintf('\nProgram stopped. Figures remain open.\n');
+        break;
+    end
+
+    if choice == 99
+        close all;
+        fprintf('\nAll figures closed.\n');
+        continue;
+    end
+
+    if ~isnumeric(choice) || ~isscalar(choice) || ...
+            ~isfinite(choice) || choice &lt; 1 || choice &gt; 10 || mod(choice,1) ~= 0
+        fprintf('\nInvalid selection. Try again.\n');
+        continue;
+    end
+
+    P_base = struct( ...
+        'Ha', 1.0, 'S', 0.5, 'K', 0.5, 'Ec', 0.5, ...
+        'gamma', 0.3, 'delta', 0.01, 'R', 0.1, 'Pr', 8.0, ...
+        'Sc', 0.5, 'Nt', 0.3, 'Nb', 0.3, 'phi1', 0.03, 'phi2', 0.04);
+
+    switch choice
+        case 1,  p_name = 'Ha';    p_latex = 'Ha';     Rva = [0.5 1.0 1.5];
+        case 2,  p_name = 'S';     p_latex = 'S';      Rva = [-0.5 0 0.5];
+        case 3,  p_name = 'K';     p_latex = 'K';      Rva = [0.1 0.5 1.0];
+        case 4,  p_name = 'Ec';    p_latex = 'Ec';     Rva = [0.5 1.0 1.5];
+        case 5,  p_name = 'gamma'; p_latex = '\gamma'; Rva = [0.1 0.3 0.5];
+        case 6,  p_name = 'R';     p_latex = 'R';      Rva = [0.1 0.5 1.0];
+        case 7,  p_name = 'Pr';    p_latex = 'Pr';     Rva = [4 8 12];
+        case 8,  p_name = 'Sc';    p_latex = 'Sc';     Rva = [0.2 0.5 0.8];
+        case 9,  p_name = 'Nt';    p_latex = 'Nt';     Rva = [0.1 0.3 0.5];
+        case 10, p_name = 'Nb';    p_latex = 'Nb';     Rva = [0.1 0.3 0.5];
+    end
+
+    % STEP 1: GENERATE BVP5C TRAINING DATA FOR ANN
+    denseVals = unique([linspace(min(Rva)*0.85, max(Rva)*1.10, 10), Rva]);
+    n_dense = length(denseVals);
+    ann_inputs  = zeros(3, n_dense * N_mesh);
+    ann_targets = zeros(5, n_dense * N_mesh);
+    col_cursor = 0;
+
+    fprintf('\nGenerating BVP5C training data for %s...\n', p_name);
+    model = 1;
+    for v = 1:n_dense
+        val = denseVals(v);
+        P_cur = setParamAndProps(P_base, p_name, val, props);
+        solinit = bvpinit(eta_mesh, @initial_guess_pp);
+        sol = bvp5c(@(x,y) governing_ode(x,y,P_cur), ...
+                    @(ya,yb) boundary_cond(ya,yb,P_cur), solinit, bvp_opts);
+        y_eval = deval(sol, eta_mesh);
+        idx_range = (col_cursor+1):(col_cursor+N_mesh);
+        ann_inputs(:, idx_range) = [eta_mesh; val * ones(1, N_mesh); model * ones(1, N_mesh)];
+        ann_targets(:, idx_range) = y_eval([2 5 7 3 6], :);
+        col_cursor = col_cursor + N_mesh;
+    end
+
+    % STEP 2: NORMALIZE AND TRAIN LMA-ANN
+    fprintf('\nTraining LMA-ANN network...\n');
+    rng(42);
+    [Xn, PSX] = mapminmax(ann_inputs, -1, 1); Xn(~isfinite(Xn)) = 0;
+    [Yn, PSY] = mapminmax(ann_targets, -1, 1); Yn(~isfinite(Yn)) = 0;
+
+    net = fitnet(15, 'trainlm');
+    net.divideParam.trainRatio = 0.70;
+    net.divideParam.valRatio   = 0.15;
+    net.divideParam.testRatio  = 0.15;
+    net.trainParam.epochs = 800;
+    net.trainParam.goal = 1e-10;
+    net.trainParam.max_fail = 40;
+    net.trainParam.showWindow = false;
+    net.trainParam.showCommandLine = false;
+    [net, tr] = train(net, Xn, Yn);
+    drawnow;
+
+    % STEP 3: PROFILE PLOTS (VELOCITY, TEMPERATURE, CONCENTRATION)
+    figure(1); clf; hold on; grid on; grid minor; box on;
+    xlabel('\eta', 'FontWeight', 'bold'); ylabel('f''(\eta)', 'FontWeight', 'bold');
+    title(sprintf('Velocity profiles for %s', p_latex), 'Interpreter', 'tex', 'FontWeight', 'bold');
+
+    figure(2); clf; hold on; grid on; grid minor; box on;
+    xlabel('\eta', 'FontWeight', 'bold'); ylabel('\theta(\eta)', 'FontWeight', 'bold');
+    title(sprintf('Temperature profiles for %s', p_latex), 'Interpreter', 'tex', 'FontWeight', 'bold');
+
+    figure(8); clf; hold on; grid on; grid minor; box on;
+    xlabel('\eta', 'FontWeight', 'bold'); ylabel('\phi(\eta)', 'FontWeight', 'bold');
+    title(sprintf('Concentration profiles for %s', p_latex), 'Interpreter', 'tex', 'FontWeight', 'bold');
+
+    eta_ann_pts = linspace(0, 1, 15);
+    bvpHandles1 = gobjects(1, length(Rva));
+    bvpHandles2 = gobjects(1, length(Rva));
+    bvpHandles8 = gobjects(1, length(Rva));
+    legendLabels = cell(1, length(Rva));
+    h_idx = 0;
+    table_data = zeros(length(Rva), 5);
+
+    for i = 1:length(Rva)
+        val = Rva(i);
+        P_cur = setParamAndProps(P_base, p_name, val, props);
+        h_idx = h_idx + 1;
+        solinit = bvpinit(eta_mesh, @initial_guess_pp);
+        sol = bvp5c(@(x,y) governing_ode(x,y,P_cur), ...
+                    @(ya,yb) boundary_cond(ya,yb,P_cur), solinit, bvp_opts);
+        eta = sol.x; y = sol.y;
+        Y_ann = predict_ann(net, PSX, PSY, ...
+            [eta_ann_pts; val*ones(1,length(eta_ann_pts)); model*ones(1,length(eta_ann_pts))]);
+
+        figure(1);
+        bvpHandles1(h_idx) = plot(eta, y(2,:), 'LineStyle', modelStyles{1}, 'Color', colors(i,:), 'LineWidth', 2);
+        plot(eta_ann_pts, Y_ann(1,:), 'LineStyle', 'none', 'Marker', annMarkers{1}, ...
+            'MarkerSize', 6, 'MarkerEdgeColor', colors(i,:), 'MarkerFaceColor', 'w', 'HandleVisibility', 'off');
+
+        figure(2);
+        bvpHandles2(h_idx) = plot(eta, y(5,:), 'LineStyle', modelStyles{1}, 'Color', colors(i,:), 'LineWidth', 2);
+        plot(eta_ann_pts, Y_ann(2,:), 'LineStyle', 'none', 'Marker', annMarkers{1}, ...
+            'MarkerSize', 6, 'MarkerEdgeColor', colors(i,:), 'MarkerFaceColor', 'w', 'HandleVisibility', 'off');
+
+        figure(8);
+        bvpHandles8(h_idx) = plot(eta, y(7,:), 'LineStyle', modelStyles{1}, 'Color', colors(i,:), 'LineWidth', 2);
+        plot(eta_ann_pts, Y_ann(3,:), 'LineStyle', 'none', 'Marker', annMarkers{1}, ...
+            'MarkerSize', 6, 'MarkerEdgeColor', colors(i,:), 'MarkerFaceColor', 'w', 'HandleVisibility', 'off');
+
+        if all(mod(Rva,1) == 0)
+            legendLabels{h_idx} = sprintf('%s, %s=%g', modelNames{1}, p_latex, val);
+        else
+            legendLabels{h_idx} = sprintf('%s, %s=%.2f', modelNames{1}, p_latex, val);
+        end
+
+        f_pp_1_bvp = y(3, end); th_p_1_bvp = y(6, end);
+        Cf_bvp = P_cur.A * ((1 + P_cur.gamma)*f_pp_1_bvp - (P_cur.gamma * P_cur.delta / 3)*(f_pp_1_bvp^3));
+        Nu_bvp = -P_cur.D * (1 + (4/3)*P_cur.R) * th_p_1_bvp;
+
+        Y_ann_edge = predict_ann(net, PSX, PSY, [1; val; model]);
+        f_pp_1_ann = Y_ann_edge(4); th_p_1_ann = Y_ann_edge(5);
+        Cf_ann = P_cur.A * ((1 + P_cur.gamma)*f_pp_1_ann - (P_cur.gamma * P_cur.delta / 3)*(f_pp_1_ann^3));
+        Nu_ann = -P_cur.D * (1 + (4/3)*P_cur.R) * th_p_1_ann;
+
+        table_data(i, :) = [val, Cf_bvp, Cf_ann, Nu_bvp, Nu_ann];
+    end
+
+    fprintf('\n===============================================================================\n');
+    fprintf('  NUMERICAL (BVP5C) VS ANN COMPARISON FOR SKIN FRICTION (Cf) &amp; NUSSELT NUMBER (Nu)\n');
+    fprintf('===============================================================================\n');
+    fprintf(' %-8s | %-12s | %-12s | %-12s | %-12s\n', p_name, 'Cf (BVP5C)', 'Cf (ANN)', 'Nu (BVP5C)', 'Nu (ANN)');
+    fprintf('-------------------------------------------------------------------------------\n');
+    for i = 1:length(Rva)
+        fprintf(' %-8.2f | %-12.6f | %-12.6f | %-12.6f | %-12.6f\n', ...
+            table_data(i,1), table_data(i,2), table_data(i,3), table_data(i,4), table_data(i,5));
+    end
+    fprintf('===============================================================================\n');
+
+    figure(1); h_m1 = scatter(nan,nan,50,'k','s','LineWidth',1.5,'MarkerFaceColor','w');
+    legend([bvpHandles1, h_m1], [legendLabels, {'ANN (HNF)'}], 'Location', 'best', 'Interpreter', 'tex'); hold off;
+    figure(2); h_m2 = scatter(nan,nan,50,'k','s','LineWidth',1.5,'MarkerFaceColor','w');
+    legend([bvpHandles2, h_m2], [legendLabels, {'ANN (HNF)'}], 'Location', 'best', 'Interpreter', 'tex'); hold off;
+    figure(8); h_m8 = scatter(nan,nan,50,'k','s','LineWidth',1.5,'MarkerFaceColor','w');
+    legend([bvpHandles8, h_m8], [legendLabels, {'ANN (HNF)'}], 'Location', 'best', 'Interpreter', 'tex'); hold off;
+
+    plot_ann_diagnostics(p_latex, net, PSX, PSY, tr, ann_inputs, ann_targets, N_mesh);
+    drawnow;
+    fprintf('\nCase %d (%s) completed. Profile and diagnostic figures are generated.\n', choice, p_name);
+end
+end
+
+function P = setParamAndProps(P_base, p_name, val, props)
+P = P_base; P.(p_name) = val;
+eff = calc_HNF_props(P.phi1, P.phi2, props);
+P.A = eff.A; P.B = eff.B; P.C = eff.C; P.D = eff.D; P.E = eff.E;
+end
+
+function HNF = calc_HNF_props(phi1, phi2, pr)
+knf = ((pr.kn1 + 2*pr.kf - 2*phi1*(pr.kf - pr.kn1)) * pr.kf) / (pr.kn1 + 2*pr.kf + phi1*(pr.kf - pr.kn1));
+sigmanf = ((2*pr.sigmaf + pr.sigman1 - 2*phi1*(pr.sigmaf - pr.sigman1)) * pr.sigmaf) / (2*pr.sigmaf + pr.sigman1 + phi1*(pr.sigmaf - pr.sigman1));
+HNF.A = 1 / ((1 - phi1)^2.5 * (1 - phi2)^2.5);
+HNF.B = (phi2 * pr.rhon2 / pr.rhof) + (1 - phi2) * ((1 - phi1) + phi1 * pr.rhon1 / pr.rhof);
+HNF.C = ((2*sigmanf + pr.sigman2 - 2*phi2*(sigmanf - pr.sigman2)) / (2*sigmanf + pr.sigman2 + phi2*(sigmanf - pr.sigman2))) * ((2*pr.sigmaf + pr.sigman1 - 2*phi1*(pr.sigmaf - pr.sigman1)) / (2*pr.sigmaf + pr.sigman1 + phi1*(pr.sigmaf - pr.sigman1)));
+HNF.D = ((pr.kn2 + 2*knf - 2*phi2*(knf - pr.kn2)) / (pr.kn2 + 2*knf + phi2*(knf - pr.kn2))) * ((pr.kn1 + 2*pr.kf - 2*phi1*(pr.kf - pr.kn1)) / (pr.kn1 + 2*pr.kf + phi1*(pr.kf - pr.kn1)));
+HNF.E = (1 - phi2) * ((1 - phi1) + (phi1 * pr.rhon1 * pr.cpn1) / (pr.rhof * pr.cpf)) + (phi2 * pr.rhon2 * pr.cpn2) / (pr.rhof * pr.cpf);
+end
+
+function Y_out = predict_ann(net, PSX, PSY, X_raw)
+Xn = mapminmax('apply', X_raw, PSX); Xn(~isfinite(Xn)) = 0;
+Yn_pred = net(Xn); Y_out = mapminmax('reverse', Yn_pred, PSY);
+end
+
+function y_init = initial_guess_pp(x)
+phi_init = 0.5 + 0.5 * (x.^2); phip_init = x;
+y_init = [x; 1 - x; 0; 0; x; 0; phi_init; phip_init];
+end
+
+function dydx = governing_ode(eta, y, P)
+f = y(1); fp = y(2); fpp = y(3); fppp = y(4);
+theta = y(5); thetap = y(6); phi = y(7); phip = y(8);
+denom_mom = P.A + P.gamma - P.gamma * P.delta * (fpp^2);
+num_mom = P.B * P.S * (eta * fppp + 3*fpp + fp*fpp - f*fppp) + 2 * P.gamma * P.delta * fpp * (fppp^2) + (P.C * (P.Ha^2) + P.A * P.K) * fpp;
+fpppp = num_mom / denom_mom;
+denom_th = P.D + (4/3) * P.R;
+num_th = - P.E * P.Pr * P.S * (f - eta) * thetap - P.Pr * P.Nb * thetap * phip - P.Pr * P.Nt * (thetap^2) - P.C * (P.Ha^2) * P.Pr * P.Ec * (fp^2);
+thetapp = num_th / denom_th;
+phipp = - P.Sc * P.S * (f - eta) * phip - (P.Nt / P.Nb) * thetapp;
+if abs(denom_mom) &lt; 1e-12 || abs(denom_th) &lt; 1e-12, error('ODE denominator is nearly zero. Check physical parameters.'); end
+dydx = [fp; fpp; fppp; fpppp; thetap; thetapp; phip; phipp];
+end
+
+function res = boundary_cond(ya, yb, P)
+res = [ya(1); ya(3); ya(6); ya(8); yb(2); yb(1) - 1; yb(5) - 1; yb(7) - 1];
+end
+
+function plot_ann_diagnostics(p_latex, net, PSX, PSY, tr, inputs, targets, N_mesh)
+outputs = predict_ann(net, PSX, PSY, inputs); errors = targets - outputs;
+trainInd = tr.trainInd; valInd = tr.valInd; testInd = tr.testInd;
+train_mse = tr.perf; n_ep = length(train_mse); epochs = 0:(n_ep-1);
+if isfield(tr,'vperf') &amp;&amp; length(tr.vperf) == n_ep, val_mse = tr.vperf; else, val_mse = train_mse; end
+if isfield(tr,'tperf') &amp;&amp; length(tr.tperf) == n_ep, test_mse = tr.tperf; else, test_mse = train_mse; end
+best_val_mse = min(val_mse);
+
+figure(3); clf;
+h1 = semilogy(epochs, train_mse, 'b-', 'LineWidth', 1.8); hold on;
+h2 = semilogy(epochs, val_mse,   'g-', 'LineWidth', 1.8);
+h3 = semilogy(epochs, test_mse,  'r-', 'LineWidth', 1.8);
+[hmin, imin] = min(val_mse); h4 = plot(epochs(imin), hmin, 'ko', 'MarkerSize', 9, 'LineWidth', 2);
+grid on; grid minor; box on;
+title(sprintf('Best Validation Performance (%s) = %.4e', p_latex, best_val_mse), 'Interpreter', 'tex', 'FontWeight', 'bold');
+xlabel('Epochs', 'FontWeight', 'bold'); ylabel('Mean Squared Error (MSE)', 'FontWeight', 'bold');
+legend([h1 h2 h3 h4], {'Train','Validation','Test','Best Validation'}, 'Location', 'best'); hold off;
+
+figure(4); clf;
+grad_vec = isfield(tr,'gradient') * tr.gradient; mu_vec = isfield(tr,'mu') * tr.mu; val_vec = isfield(tr,'val_fail') * tr.val_fail;
+if ~isfield(tr,'gradient'), grad_vec = zeros(1,n_ep); end
+if ~isfield(tr,'mu'),       mu_vec   = zeros(1,n_ep); end
+if ~isfield(tr,'val_fail'), val_vec  = zeros(1,n_ep); end
+subplot(3,1,1); semilogy(epochs, max(grad_vec, eps), 'b-', 'LineWidth', 1.5); grid on; grid minor; ylabel('Gradient'); title(sprintf('Training State Metrics (%s)', p_latex), 'Interpreter', 'tex');
+subplot(3,1,2); semilogy(epochs, max(mu_vec, eps), 'b-', 'LineWidth', 1.5); grid on; grid minor; ylabel('Mu');
+subplot(3,1,3); stem(epochs, val_vec, 'b-', 'LineWidth', 1.2); grid on; grid minor; xlabel('Epochs'); ylabel('Validation Failures');
+
+figure(5); clf;
+e_all = errors(:);
+if ~isempty(e_all) &amp;&amp; any(isfinite(e_all))
+    e_all = e_all(isfinite(e_all)); e_min = min(e_all); e_max = max(e_all);
+    if abs(e_max - e_min) &lt; eps, e_min = e_min - 1e-12; e_max = e_max + 1e-12; end
+    bin_centres = linspace(e_min, e_max, 20);
+    count_tr  = hist(errors(1, trainInd(isfinite(errors(1, trainInd)))), bin_centres);
+    count_val = hist(errors(1, valInd(isfinite(errors(1, valInd)))),   bin_centres);
+    count_tst = hist(errors(1, testInd(isfinite(errors(1, testInd)))), bin_centres);
+    b = bar(bin_centres, [count_tr(:), count_val(:), count_tst(:)], 1.0);
+    grid on; grid minor; box on;
+    title(sprintf('ANN Error Histogram (%s)', p_latex), 'Interpreter', 'tex');
+    xlabel('Errors = Targets - Outputs'); ylabel('Number of samples');
+    legend(b, {'Training','Validation','Test'}, 'Location', 'best');
+    hold on; yl = ylim; plot([0 0], yl, 'k--', 'LineWidth', 1.8, 'HandleVisibility', 'off'); hold off;
+end
+
+figure(6); clf;
+t_sets = {targets(:,trainInd), targets(:,valInd), targets(:,testInd), targets};
+o_sets = {outputs(:,trainInd), outputs(:,valInd), outputs(:,testInd), outputs};
+titles_d = {'Training','Validation','Test','All Data'};
+for k = 1:4
+    subplot(2,2,k);
+    t_vec = t_sets{k}(:); out_vec = o_sets{k}(:);
+    poly_c = polyfit(t_vec, out_vec, 1); r_mat = corrcoef(t_vec, out_vec);
+    if numel(r_mat) &gt;= 4, R_val = r_mat(1,2); else, R_val = NaN; end
+    h_data = plot(t_vec, out_vec, 'bo', 'MarkerSize', 3.5); hold on;
+    x_rng = linspace(min(t_vec), max(t_vec), 100);
+    h_fit = plot(x_rng, polyval(poly_c, x_rng), 'm-', 'LineWidth', 1.5);
+    h_yt  = plot(x_rng, x_rng, 'k:', 'LineWidth', 1.5);
+    grid on; grid minor; title(sprintf('%s: R = %.5f', titles_d{k}, R_val), 'FontSize', 9);
+    xlabel('Target Values'); ylabel('Output Values');
+    legend([h_data h_fit h_yt], {'Data','Fit','Y = T'}, 'Location', 'best', 'FontSize', 8); hold off;
+end
+
+figure(7); clf;
+idx_tr = trainInd(trainInd &lt;= N_mesh); idx_val = valInd(valInd &lt;= N_mesh); idx_tst = testInd(testInd &lt;= N_mesh);
+subplot(2,1,1);
+m1 = plot(inputs(1,idx_tr), targets(1,idx_tr), 'b.'); hold on;
+m2 = plot(inputs(1,idx_tr), outputs(1,idx_tr), 'b+');
+m3 = plot(inputs(1,idx_val), targets(1,idx_val), 'g.');
+m4 = plot(inputs(1,idx_val), outputs(1,idx_val), 'g+');
+m5 = plot(inputs(1,idx_tst), targets(1,idx_tst), 'r.');
+m6 = plot(inputs(1,idx_tst), outputs(1,idx_tst), 'r+');
+m7 = plot(inputs(1,1:N_mesh), targets(1,1:N_mesh), 'k-', 'LineWidth', 1.2);
+grid on; grid minor;
+title(sprintf('ANN Function Fit for f''(\\eta), %s', p_latex), 'Interpreter', 'tex');
+xlabel('Similarity Variable \eta'); ylabel('f''(\eta)');
+legend([m1 m2 m3 m4 m5 m6 m7], {'Train Target','Train Output','Val Target','Val Output','Test Target','Test Output','Reference BVP5C'}, 'Location', 'best', 'FontSize', 7.5); hold off;
+subplot(2,1,2);
+err_matrix = [errors(1,1:N_mesh); errors(2,1:N_mesh); errors(3,1:N_mesh)]';
+bar(inputs(1,1:N_mesh), err_matrix, 'grouped'); grid on; grid minor;
+title('ANN Prediction Error Residuals'); ylabel('Error Residual'); xlabel('Similarity Variable \eta');
+legend({'f''(\eta) Residual','\theta(\eta) Residual','\phi(\eta) Residual'}, 'Location', 'best');
+end</pre>
+
+  <footer class="paper-footer">
+    Generated as a standalone HTML research paper document from <code>Abhi_ANN_Parallel_Plates_7_12_26_6.m</code> &nbsp;|&nbsp; Use <strong>Print / Save as PDF</strong> to export.
+  </footer>
+</article>
+
+</body>
+</html>
+```[cite: 2]
